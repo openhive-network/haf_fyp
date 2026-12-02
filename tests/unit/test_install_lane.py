@@ -406,7 +406,7 @@ def test_the_haf_the_real_lane_runs_is_the_one_find_haf_image_found(ci) -> None:
     for name in ("haf-init", "haf"):
         assert _load(REAL)["services"][name]["image"] == HAF_IMAGE, name
     assert ci["find_haf_image"] == {"extends": ".find_haf_image", "variables": {"UPSTREAM_BRANCH": "develop"},
-                                    "rules": STANDARD_RULES}
+                                    "tags": ["public-runner-docker", "$RUNNER_TRUST"], "rules": STANDARD_RULES}
     assert ci[REAL.job]["dependencies"] == ["find_haf_image"]
     assert "workflow" not in ci, set(ci)
     assert ci.get("variables") == {"RUNNER_TRUST": "untrusted"}, ci.get("variables")
