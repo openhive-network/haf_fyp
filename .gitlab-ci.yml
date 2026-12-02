@@ -675,8 +675,11 @@ install-test:
 # Stage .pre, from the template: it fails, and with it the pipeline, when none of the
 # last 25 develop commits has an image (UPSTREAM_REQUIRE_HIT), rather than leaving the
 # lane without a HAF.
+# Its own tags: .find_haf_image sets `tags: [public-runner-docker]` at the pinned commit,
+# and a parent's tags win over `default:`'s, so without these it is not routed by trust.
 find_haf_image:
   extends: .find_haf_image
+  tags: [public-runner-docker, $RUNNER_TRUST]
   variables:
     UPSTREAM_BRANCH: "develop"
   rules: *standard_rules
