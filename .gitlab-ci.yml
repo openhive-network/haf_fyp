@@ -6,9 +6,20 @@ stages:
   - publish
 
 # Every job needs a runner tag: no runner left runs untagged jobs, so a job without one
-# stays pending forever. A job's own `tags:` replaces this one.
+# stays pending forever. A job's own `tags:` replaces this one, so a job that sets its own
+# must carry $RUNNER_TRUST too.
+#
+# $RUNNER_TRUST picks the runner pool: `trusted` (hive-builder-8, protected refs only, the
+# private caches) or `untrusted` (hive-builder-9/10, everything else). Protected refs get
+# `trusted` from a protected instance-level variable, which overrides the `untrusted`
+# below; on every other ref the variable is unset at the instance, and without this
+# default those jobs would match no runner. The pinned common-ci-configuration commit
+# (see `include:`) predates the templates' own `untrusted` fallback, so it is set here.
+variables:
+  RUNNER_TRUST: "untrusted"
+
 default:
-  tags: [public-runner-docker]
+  tags: [public-runner-docker, $RUNNER_TRUST]
 
 # common-ci-configuration's HAF image lookup (.find_haf_image), for find_haf_image below:
 # install-test-haf runs against the HAF image it finds, as the other HAF apps' lanes do.
