@@ -401,13 +401,15 @@ def test_the_haf_the_real_lane_runs_is_the_one_find_haf_image_found(ci) -> None:
     docker/.env would, whenever the shell has no value -- compose falls back to it in
     silence, and the lane would test a pinned HAF -- and so would a CI `variables:`,
     pipeline-wide or the job's own, which stands in whenever the dotenv does not arrive, a
-    `workflow:`, or the include."""
+    `workflow:`, or the include. The one pipeline-wide variable is RUNNER_TRUST, which picks
+    the runner pool (#140)."""
     for name in ("haf-init", "haf"):
         assert _load(REAL)["services"][name]["image"] == HAF_IMAGE, name
     assert ci["find_haf_image"] == {"extends": ".find_haf_image", "variables": {"UPSTREAM_BRANCH": "develop"},
-                                    "rules": STANDARD_RULES}
+                                    "tags": ["public-runner-docker", "$RUNNER_TRUST"], "rules": STANDARD_RULES}
     assert ci[REAL.job]["dependencies"] == ["find_haf_image"]
-    assert not {"variables", "workflow"} & set(ci), set(ci)
+    assert "workflow" not in ci, set(ci)
+    assert ci.get("variables") == {"RUNNER_TRUST": "untrusted"}, ci.get("variables")
     assert ci["include"] == common_ci_include.INCLUDE
     for flavour in (MODEL, REAL):
         assert not [k for k in ci[flavour.job]["variables"]
