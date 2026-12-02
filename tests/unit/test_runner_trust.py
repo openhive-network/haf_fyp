@@ -42,18 +42,18 @@ def _tags(ci: dict, name: str):
     return None
 
 
-def test_the_default_routes_by_runner_trust_and_keeps_the_runner_tag():
+def test_the_default_routes_by_runner_trust_and_keeps_the_runner_tag() -> None:
     assert _ci()["default"]["tags"] == TAGS
 
 
-def test_unprotected_refs_fall_back_to_the_untrusted_pool():
+def test_unprotected_refs_fall_back_to_the_untrusted_pool() -> None:
     """A protected instance variable overrides this for protected refs; the value here is
     only what every other ref gets."""
     assert _ci()["variables"]["RUNNER_TRUST"] == "untrusted"
     assert "RUNNER_TRUST" not in common_ci_include.VARIABLES
 
 
-def test_every_job_carries_runner_trust():
+def test_every_job_carries_runner_trust() -> None:
     ci = _ci()
     assert ci["include"] == common_ci_include.INCLUDE
     jobs = [n for n, j in ci.items() if isinstance(j, dict) and not n.startswith(".") and n not in KEYWORDS]
