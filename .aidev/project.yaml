@@ -122,5 +122,47 @@ verification:
     stack: false
     artifacts: ["test-results/coverage/"]
 
+# The three images CI's docker-build-* jobs push, published by AIDEV on every promote to
+# branches.integration (aidev#14188) as <repository>:<8-char sha>, the tag the stack
+# harness resolves. CI keeps building them until a promote has published through here.
+# `inputs` is what each Dockerfile COPYs (no .dockerignore, bake file or submodule; the
+# Dockerfile itself is always an input), so a promote touching none of them re-tags the
+# previous digest instead of building (aidev#20699). Base images are not inputs: a moved
+# `psql:14-3` or `python:3.14-slim` reaches the images only with the next input change.
+# CI's per-commit build args (GIT_COMMIT_SHA, BUILD_TIME, the rewriter's GIT_LAST_*) are
+# left unset because `inputs` refuses them; the sql image's GIT_HASH, which install_app.sh
+# writes into haf_fyp_app.app_version for GET /version (#20), is stamped into the image's
+# environment per commit instead (aidev#20731), with the revision label.
+publish:
+  images:
+    - name: sql
+      repository: registry.gitlab.syncad.com/hive/haf_fyp/sql
+      dockerfile: Dockerfile.sql
+      context: .
+      args:
+        GIT_CURRENT_BRANCH: ${AIDEV_COMMIT_BRANCH}
+      inputs: [db, endpoints, scripts, docker/docker_entrypoint.sh, docker/block-processing-healthcheck.sh, docker/block-processing-healthcheck.sql]
+      stamp_env:
+        GIT_HASH: ${AIDEV_COMMIT_SHORT_SHA}
+    - name: python
+      repository: registry.gitlab.syncad.com/hive/haf_fyp/python
+      dockerfile: Dockerfile.python
+      context: .
+      args:
+        GIT_CURRENT_BRANCH: ${AIDEV_COMMIT_BRANCH}
+      inputs: [requirements.txt, haf_fyp]
+    - name: postgrest-rewriter
+      repository: registry.gitlab.syncad.com/hive/haf_fyp/postgrest-rewriter
+      dockerfile: Dockerfile.rewriter
+      context: .
+      args:
+        GIT_CURRENT_BRANCH: ${AIDEV_COMMIT_BRANCH}
+      inputs: [docker/haf_fyp_nginx.conf.template, docker/rewriter_entrypoint.sh, endpoints/rewrite_rules.conf, endpoints/rpc_arguments.lua]
+  # CI's branch-tag convention (the branch with / as -), beside its :develop. No stable
+  # channel: branches.stable is not declared and CI's publish_tag tags releases.
+  channels:
+    integration: aidev-integration
+  credentials: hive-registry
+
 # Capability grants for target-side code. Empty until this project needs one.
 capabilities: []
