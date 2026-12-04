@@ -173,3 +173,22 @@ and cannot see that move.
 and put the printed reference into `environment.image` in `project.yaml`. The tag is the
 hash of the two inputs; an existing tag is reused, not rebuilt. Pushing needs push access
 to this project's registry.
+
+## Published images (`publish:`)
+
+On every promote to `aidev/integration`, AIDEV builds the three images CI's
+`docker-build-*` jobs build (`hive/haf_fyp/sql`, `/python`, `/postgrest-rewriter`), pushes
+each as `:<8-char sha>` with `hive-registry`'s login, and moves `:aidev-integration`. CI
+still pushes `:<sha>` and `:develop` for develop's commits.
+
+An image is rebuilt only when its `inputs` change. Otherwise the new sha is tagged onto
+the previous digest (`reused-unchanged` in the promote's publish report). `inputs` lists
+exactly what the image's Dockerfile `COPY`s. When a Dockerfile copies a new path, add it
+to that image's `inputs` in the same commit, or a change to it will not reach the image.
+`aidev project preflight`'s `publish-inputs` row fails on a glob that matches nothing.
+
+Because of `inputs`, the per-commit build args CI passes (`GIT_COMMIT_SHA`, `BUILD_TIME`,
+the rewriter's `GIT_LAST_*`) are not set. The sql image's `GIT_HASH`, which `/version`
+reports (#20), is stamped into the image's environment for each commit instead, and the
+`org.opencontainers.image.revision` label is stamped with it. On python and rewriter
+images that were reused, the revision label names the commit they were built from.
