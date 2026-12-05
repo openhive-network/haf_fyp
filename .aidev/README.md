@@ -181,6 +181,11 @@ On every promote to `aidev/integration`, AIDEV builds the three images CI's
 each as `:<8-char sha>` with `hive-registry`'s login, and moves `:aidev-integration`. CI
 still pushes `:<sha>` and `:develop` for develop's commits.
 
+After each hand-off merge, aidev's hand-off follower publishes the develop tip as
+`:aidev-<8-char sha>` and moves `:aidev-develop` (the stable channel), reusing the
+integration image when no image input changed. CI's `:develop` and `:<short-sha>` tags
+stay CI's; AIDEV never writes them.
+
 An image is rebuilt only when its `inputs` change. Otherwise the new sha is tagged onto
 the previous digest (`reused-unchanged` in the promote's publish report). `inputs` lists
 exactly what the image's Dockerfile `COPY`s. When a Dockerfile copies a new path, add it
