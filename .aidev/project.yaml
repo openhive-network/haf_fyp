@@ -158,10 +158,11 @@ publish:
       args:
         GIT_CURRENT_BRANCH: ${AIDEV_COMMIT_BRANCH}
       inputs: [docker/haf_fyp_nginx.conf.template, docker/rewriter_entrypoint.sh, endpoints/rewrite_rules.conf, endpoints/rpc_arguments.lua]
-  # CI's branch-tag convention (the branch with / as -), beside its :develop. No stable
-  # channel: branches.stable is not declared and CI's publish_tag tags releases.
+  # CI's branch-tag convention (the branch with / as -), beside its :develop. stable is
+  # aidev-develop, not develop: CI's .push-if-default-branch already moves :develop.
   channels:
     integration: aidev-integration
+    stable: aidev-develop
   credentials: hive-registry
 
 # Capability grants for target-side code. Empty until this project needs one.
